@@ -31,17 +31,17 @@ export default function AuthScreen({ onEnter, compact }) {
     <div className=${wrap}>
       ${!compact && html`<header className="mb-8">
         <h1 className="f-title text-5xl leading-tight sm:text-6xl">Pony Scouting</h1>
-        <p className="mt-2 text-xl">sign in with your team code or register a new team</p>
+        <p className="mt-2 text-xl">Scout FTC robots together and see who wins the next match.</p>
       </header>`}
 
       ${created
         ? html`<div className="card space-y-4 p-5">
             <h2 className="f-title text-2xl">Team “${created.name}” created</h2>
             <p>Your team's access code:</p>
-            <p className="code-box card p-4 text-center text-3xl">${fmtCode(created.code)}</p>
+            <p className="code-box card p-4 text-center text-3xl sm:text-4xl">${fmtCode(created.code)}</p>
             <div className="flex flex-wrap gap-2">
-              <button onClick=${copy} className="btn2">${copied ? "Copied ✓" : "Copy"}</button>
-              ${navigator.share && html`<button onClick=${share} className="btn2">Share</button>`}
+              <button onClick=${copy} className="btn2 tall flex-1">${copied ? "Copied ✓" : "Copy"}</button>
+              ${navigator.share && html`<button onClick=${share} className="btn2 tall flex-1">Share</button>`}
             </div>
             <p className="note p-3 text-sm">Save the code and share it with your team. It cannot be recovered. Anyone who knows the code can see and change all of your team's data.</p>
             ${error && html`<p className="err p-3 text-sm">${error}</p>`}
@@ -75,6 +75,7 @@ export default function AuthScreen({ onEnter, compact }) {
                   <button disabled=${busy || !name.trim()} className="btn w-full">${busy ? "Creating…" : "Get access code"}</button>
                   <p className="muted text-sm">Registration and the first sign-in need internet. After that the app works without a connection.</p>
                 </form>`}
+            ${!compact && html`<button onClick=${() => (window.location.hash = "#/demo")} className="btn2 tall w-full">Try demo, no sign-in</button>`}
           </div>`}
     </div>`;
 }

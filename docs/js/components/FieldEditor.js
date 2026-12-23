@@ -1,5 +1,4 @@
 import { html, useState } from "../html.js";
-import { db, doc, serverTimestamp, setDoc } from "../firebase.js";
 import Modal from "./Modal.js";
 import FieldCanvas from "./FieldCanvas.js";
 
@@ -10,13 +9,12 @@ const HINT = {
   zone: "Tap the field to mark a zone where the team picks up game elements (up to 12 marks).",
 };
 
-export default function FieldEditor({ path, team, onClose }) {
+export default function FieldEditor({ store, team, onClose, onError }) {
   const [fm, setFm] = useState(team.fieldMap || { start: null, path: [], zones: [] });
   const [mode, setMode] = useState("path");
 
   const save = () => {
-    setDoc(doc(db, ...path, "teams", String(team.number)), { fieldMap: fm, updatedAt: serverTimestamp() }, { merge: true })
-      .catch((e) => window.alert("Could not save: " + e.message));
+    store.save("teams", team.id, { fieldMap: fm }).catch(onError);
     onClose();
   };
 

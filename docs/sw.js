@@ -1,9 +1,14 @@
-const V = "pony-v1";
+const V = "pony-v2";
 const ALLOW = ["cdn.tailwindcss.com", "esm.sh", "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 const CORE = ["./", "./index.html", "./css/theme.css", "./manifest.webmanifest",
-  "./img/bg.jpg", "./img/bg-dark.jpg", "./img/field.webp", "./img/favicon.png",
-  "./img/guide/1-team.png", "./img/guide/2-session.png", "./img/guide/3-link.png", "./img/guide/4-scout.png",
-  "./img/guide/5-field.png", "./img/guide/6-alliance.png", "./img/guide/7-offline.png"];
+  "./img/bg.jpg", "./img/bg-dark.jpg", "./img/field.webp", "./img/favicon.png", "./fonts/Tobi.woff2", "./fonts/Tobi-Light.woff2",
+  "./img/guide/1-team.png", "./img/guide/2-session.png", "./img/guide/3-matches.png", "./img/guide/4-scout.png", "./img/guide/5-teams.png", "./img/guide/6-alliance.png", "./img/guide/7-offline.png",
+  "./js/App.js", "./js/analytics.js", "./js/components/AlliancePanel.js", "./js/components/AuthScreen.js", "./js/components/EventLink.js",
+  "./js/components/FieldCanvas.js", "./js/components/FieldEditor.js", "./js/components/Footer.js", "./js/components/MatchesTab.js", "./js/components/Menu.js",
+  "./js/components/Modal.js", "./js/components/Onboarding.js", "./js/components/ReportForm.js", "./js/components/SessionList.js", "./js/components/SessionView.js",
+  "./js/components/TeamDetail.js", "./js/components/TeamForm.js", "./js/components/TeamsTab.js", "./js/components/ThemeToggle.js", "./js/constants.js",
+  "./js/demo.js", "./js/firebase.js", "./js/ftcscout.js", "./js/hooks.js", "./js/html.js",
+  "./js/main.js", "./js/offline.js", "./js/store.js", "./js/workspace.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {

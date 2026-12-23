@@ -2,13 +2,13 @@ import { html, useState } from "../html.js";
 import Modal from "./Modal.js";
 
 const STEPS = [
-  { img: "1-team", title: "Create or join your team", text: "Register your team to get an access code, or sign in with a code a teammate shared. Only people with the code can see your data. Save the code: it cannot be recovered." },
-  { img: "2-session", title: "Make a session for each event", text: "Tap “Create new session” and name it after the competition. Everything you scout at that event lives inside it." },
-  { img: "3-link", title: "Link the event from FTCScout", text: "Open a session, tap “Link FTCScout competition”, pick the season and search for the event. Teams are added as cards, and Matches, Rankings and Analytics fill in." },
-  { img: "4-scout", title: "Scout robots while you watch", text: "Tap “edit” on a team card: driving style and skill, scoring types (Flower, Pollen, Nectar), autonomous, intake, endgame and breakdowns. Your whole team sees the updates." },
-  { img: "5-field", title: "Draw on the field", text: "Tap “field” on a card to mark the autonomous start, the driving path and the pickup zones." },
-  { img: "6-alliance", title: "Plan your alliance", text: "Analytics shows OPR, EPA and consistency. In Alliance, drag teams into your pick list and see partners who cover your weak spots." },
-  { img: "7-offline", title: "Works without Wi-Fi", text: "Open the site once online, then add it to your home screen. Offline, your notes are saved on the device and sync when you are back online." },
+  { img: "1-team", title: "Create or join your team", text: "Get an access code, or sign in with the code a teammate shared. Save it: a lost code cannot be recovered." },
+  { img: "2-session", title: "Find your event", text: "Tap “New session” and search by city, name or code. Teams and the schedule are added for you." },
+  { img: "3-matches", title: "See your next match", text: "Matches shows who you play with, who wins by our estimate, and the schedule." },
+  { img: "4-scout", title: "Scout one robot", text: "Tap “Scout this match”, choose a robot and count its tips. Big buttons, no typing needed." },
+  { img: "5-teams", title: "Compare teams", text: "Teams sorts everyone by Power. Tap a team to see its matches, problems and notes." },
+  { img: "6-alliance", title: "Plan your alliance", text: "Drag teams into order in your pick list. We suggest partners who are strong where you are weaker." },
+  { img: "7-offline", title: "Works without Wi-Fi", text: "Open the site once online, then add it to your home screen. Notes are saved on the device and sent later." },
 ];
 
 export default function Onboarding({ onClose }) {
@@ -18,7 +18,7 @@ export default function Onboarding({ onClose }) {
   return html`
     <${Modal} title="How Pony Scouting works" onClose=${onClose}>
       <div className="space-y-3">
-        <img src=${`./img/guide/${step.img}.png`} alt=${step.title} className="w-full rounded-xl" />
+        <img src=${`./img/guide/${step.img}.png`} alt=${step.title} className="mx-auto h-72 max-w-full rounded-xl object-contain" />
         <h3 className="f-title text-2xl">${i + 1}. ${step.title}</h3>
         <p>${step.text}</p>
         <div className="flex justify-center gap-1.5">

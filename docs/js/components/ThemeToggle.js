@@ -1,14 +1,12 @@
 import { html, useState } from "../html.js";
 
+export function toggleTheme() {
+  const dark = document.documentElement.classList.toggle("dark");
+  try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch {}
+  return dark;
+}
+
 export default function ThemeToggle() {
   const [dark, setDark] = useState(document.documentElement.classList.contains("dark"));
-
-  const toggle = () => {
-    const next = !dark;
-    document.documentElement.classList.toggle("dark", next);
-    try { localStorage.setItem("theme", next ? "dark" : "light"); } catch {}
-    setDark(next);
-  };
-
-  return html`<button onClick=${toggle} aria-label="Toggle theme" className="fab">${dark ? "☀️" : "🌙"}</button>`;
+  return html`<button onClick=${() => setDark(toggleTheme())} aria-label="Toggle theme" className="fab">${dark ? "☀️" : "🌙"}</button>`;
 }

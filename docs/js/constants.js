@@ -15,10 +15,12 @@ export const SEASONS = [
 
 export const TEXT_FIELDS = [
   { key: "auto", label: "Autonomous", hint: "How many tips, does it park?" },
-  { key: "intake", label: "Intake", hint: "Speed, type, overposession" },
+  { key: "intake", label: "Intake", hint: "Speed, type, overpossession" },
   { key: "scoring", label: "Shooter / Scoring", hint: "Rapid shoot, SOTM/SWM, stability..." },
   { key: "endgame", label: "Endgame", hint: "Endgame behavior" },
   { key: "notes", label: "Comments / Breakdowns", hint: "Anything else worth knowing" },
 ];
 
-export const EMPTY_TEAM = { number: "", name: "", style: "Careful", skill: 3, scoreTypes: [], auto: "", intake: "", scoring: "", endgame: "", notes: "" };
+export const EMPTY_TEAM = { number: "", name: "", style: "", skill: 0, scoreTypes: [], auto: "", intake: "", scoring: "", endgame: "", notes: "" };
+
+export const STATES = [["ok", "Worked fine"], ["problem", "Had problems"], ["dead", "Stopped"]];

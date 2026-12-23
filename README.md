@@ -7,26 +7,29 @@ A mobile-first scouting app for **FIRST® Tech Challenge** teams. Scouts record 
 ## Features
 
 - **Team workspaces with access codes.** Register your team, get a code like `ABCD-EFGH-JKLM`, share it with teammates. Only people with the code can open your data.
-- **Sessions per competition.** Create a session for each event and keep all scouting cards inside it.
-- **Scouting cards.** Team number and name, driving style, driving skill (1–5), scoring types (Flower, Pollen, Nectar), autonomous, intake, shooter/scoring, endgame, comments and breakdowns. Search cards by team number.
-- **FTCScout integration.** Link an event to a session to see matches, rankings and team stats. Teams from the event are added as cards automatically, filling in numbers and names without touching cards you already made.
-- **Analytics.** OPR (overall and by Auto / TeleOp / End when the data has it), an EPA-style rating, consistency index, and a per-match trend chart.
-- **Alliance selection tools.** A drag-and-drop pick list, a color-coded pick matrix, and partner suggestions that favor teams strong where yours is weak.
+- **Sessions per competition.** Create a session for each event and keep all its teams and match notes inside.
+- **Match scouting.** Pick a match and a robot, count tips, mark parking, defense and breakdowns with big buttons. Every scout saves a separate note, so nobody overwrites anyone.
+- **Match predictions.** Win chance and expected score for every upcoming match, plus an honest count of how many winners were predicted correctly.
+- **Team notes.** Driving style and skill, scoring types (Flower, Pollen, Nectar), autonomous, intake, scoring, endgame and comments.
+- **FTCScout integration.** Find an event by city, name or code. Teams, schedule, results and rankings are added automatically.
+- **Power.** One number per team: the points a robot usually adds to its alliance. OPR, an EPA-style rating and consistency are one tap away.
+- **Alliance selection tools.** A drag-and-drop pick list, a comparison table and partner suggestions that favor teams strong where yours is weak.
+- **Demo.** Try the app with made-up teams at `#/demo`, without signing in.
 - **Field canvas.** Mark autonomous start points, driving paths and pickup zones directly on the field image.
-- **PWA and offline mode.** Install it to the home screen. Cards you add offline are saved on the device and synced when the internet returns.
+- **PWA and offline mode.** Install it to the home screen. Everything you add offline are saved on the device and synced when the internet returns.
 - **Light and dark themes** with a slowly drifting background.
 
 ## For scouts: quick start
 
 1. Open the site. Choose **New team** to register (needs internet) or **Sign in with code** if your team already has one.
 2. Save the access code and share it with your team. It cannot be recovered.
-3. Create a session, for example “Almaty Regional 2026”.
-4. Tap **Link FTCScout competition**, pick the season, search the event or enter its code. Event teams appear as cards.
-5. Add or edit cards while you watch matches. Use the **field** button on a card to draw paths and zones.
-6. Check **Matches**, **Rankings**, **Analytics** and **Alliance** before alliance selection.
+3. Tap **New session** and find your event. Teams and the schedule appear by themselves.
+4. In **Matches**, tap **Scout this match**, choose a robot and record what it does.
+5. In **Teams**, sort by Power and open a team to see its history, edit notes or draw on the field.
+6. Before alliance selection, build your pick list in **Alliance**.
 7. Before the event: open the site once with internet, then add it to your home screen (iPhone: Share → Add to Home Screen; Android: menu → Install app). It then works without a connection.
 
-Offline, you can open sessions and add or edit cards. FTCScout data is shown from the last download, so refresh it while you are online. Changes from different devices show up for everyone once those devices have been online.
+Offline, you can open sessions and scout matches or edit teams. FTCScout data is shown from the last download, so refresh it while you are online. Changes from different devices show up for everyone once those devices have been online.
 
 ## Access model and privacy
 
@@ -47,13 +50,16 @@ docs/
     firebase.js            your Firebase config
     workspace.js           access codes
     ftcscout.js            API client and cache
-    analytics.js           OPR, EPA, consistency, suggestions
+    store.js               session data: teams, match notes
+    demo.js                made-up event for the demo
+    analytics.js           predictions, Power, OPR, EPA, suggestions
     components/            screens and tabs
 ```
 
 ## Limitations
 
 - FTCScout responses are parsed defensively. If the API changes, some fields may be missing.
+- Predictions use Power: OPR pulled towards the event average, because FTC teams play few qualification matches. With fewer than two matches per team they are marked “Low data”.
 - EPA here is the app's own online rating inspired by Statbotics, not an official metric.
 - Early in an event there are few matches, so analytics are rough.
 - Early-season score breakdowns may be incomplete, so Auto / TeleOp / End columns can be absent.

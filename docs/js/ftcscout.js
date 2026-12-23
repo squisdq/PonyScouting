@@ -69,7 +69,7 @@ function parts(s) {
   const n = (k) => numOr(s[k]);
   const egKey = Object.keys(s).find((k) => /^(eg|end)/i.test(k) && /points$/i.test(k) && typeof s[k] === "number");
   const total = n("totalPoints");
-  return { total, np: n("totalPointsNp") ?? total, auto: n("autoPoints"), dc: n("dcPoints"), eg: egKey ? s[egKey] : null };
+  return { total, np: n("totalPointsNp") ?? total, auto: n("autoPoints"), dc: n("dcPoints"), eg: egKey ? s[egKey] : null, tips: n("tips") };
 }
 
 const LEVEL_RANK = { Quals: 0, Semis: 1, Finals: 3 };
@@ -80,7 +80,10 @@ export function normMatches(raw) {
     const side = (name) => ({
       teams: (m.teams || []).filter((t) => String(t.alliance).toLowerCase() === name)
         .sort((a, b) => String(a.station).localeCompare(String(b.station)))
-        .map((t) => ({ n: t.teamNumber, dq: !!t.dq, off: t.onField === false })),
+        .map((t) => {
+          const s = m.scores?.[name], i = t.station === "Two" ? 2 : 1, park = s?.[`dcParkPoints${i}`];
+          return { n: t.teamNumber, dq: !!t.dq, off: !!t.noShow || (t.onField === false && !!m.hasBeenPlayed), leave: park == null ? null : !!s[`autoLeave${i}`], park: park == null ? null : park > 0 };
+        }),
       score: m.scores?.[name] ? parts(m.scores[name]) : null,
     });
     const level = m.tournamentLevel ?? "Quals";

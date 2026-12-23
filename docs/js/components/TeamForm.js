@@ -1,10 +1,10 @@
 import { html, useState } from "../html.js";
-import { db, doc, serverTimestamp, setDoc } from "../firebase.js";
 import { DRIVING_STYLES, EMPTY_TEAM, SCORE_TYPES, TEXT_FIELDS } from "../constants.js";
 
-export default function TeamForm({ path, initial, existingNumbers, onDone }) {
+export default function TeamForm({ store, initial, existingNumbers, onDone, onError }) {
   const isEdit = Boolean(initial);
-  const [form, setForm] = useState({ ...EMPTY_TEAM, ...(initial ? { style: "", skill: 0, scoreTypes: [] } : {}), ...(initial ?? {}) });
+  const [start] = useState({ ...EMPTY_TEAM, ...initial });
+  const [form, setForm] = useState(start);
   const [error, setError] = useState("");
 
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
@@ -15,9 +15,8 @@ export default function TeamForm({ path, initial, existingNumbers, onDone }) {
     const number = String(form.number).trim();
     if (!/^\d+$/.test(number)) return setError("Team number must contain digits only.");
     if (!isEdit && existingNumbers.includes(number)) return setError(`Team ${number} is already in this session.`);
-    const { id, ...data } = form;
-    setDoc(doc(db, ...path, "teams", number), { ...data, number: Number(number), name: form.name.trim(), updatedAt: serverTimestamp() }, { merge: true })
-      .catch((err) => window.alert("Could not save: " + err.message));
+    const changed = Object.fromEntries(Object.entries(form).filter(([k, v]) => !isEdit || v !== start[k]));
+    store.save("teams", number, { ...changed, number: Number(number) }).catch(onError);
     onDone();
   };
 

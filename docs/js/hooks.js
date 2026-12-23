@@ -1,4 +1,5 @@
 import { useState, useEffect } from "./html.js";
+import { demoData } from "./demo.js";
 import { loadTeams, loadMatches } from "./ftcscout.js";
 
 export function useOnline() {
@@ -18,6 +19,7 @@ export function useEventData(event) {
 
   useEffect(() => {
     if (!event) { setSt({ teams: [], matches: [], loading: false, error: "", stale: false, t: 0 }); return; }
+    if (event.demo) { setSt({ ...demoData, loading: false, error: "", stale: false, t: Date.now() }); return; }
     let dead = false;
     (async () => {
       setSt((s) => ({ ...s, loading: true, error: "" }));
