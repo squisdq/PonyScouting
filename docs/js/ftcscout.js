@@ -1,4 +1,5 @@
 const BASE = "https://api.ftcscout.org/rest/v1";
+const GRAPHQL = "https://api.ftcscout.org/graphql";
 const PFX = "ftcscout:";
 
 function lsSet(key, val) {
@@ -13,13 +14,15 @@ function lsSet(key, val) {
   } catch {}
 }
 
-export async function api(path, maxAge = 15000) {
+export async function api(path, maxAge = 15000, query) {
   const key = PFX + path;
   let hit = null;
   try { hit = JSON.parse(localStorage.getItem(key)); } catch {}
   if (hit && Date.now() - hit.t < maxAge) return { data: hit.d, t: hit.t, stale: false };
   try {
-    const r = await fetch(BASE + path);
+    const r = await (query
+      ? fetch(GRAPHQL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query }) })
+      : fetch(BASE + path));
     if (!r.ok) throw new Error(r.status === 404 ? "not found (404)" : `server error ${r.status}`);
     const d = await r.json();
     const t = Date.now();
@@ -90,7 +93,7 @@ export function normMatches(raw) {
     const num = m.matchNum ?? m.id;
     return {
       id: m.id, level, num, series: m.series ?? 0,
-      label: level === "Quals" ? `Q${num}` : (m.description || `${LEVEL_LABEL[level] ?? level} ${num}`),
+      label: level === "Quals" ? `Q${num}` : (m.description || (level === "DoubleElim" && m.series ? `Playoff ${m.series}` : `${LEVEL_LABEL[level] ?? level} ${num}`)),
       played: m.hasBeenPlayed ?? !!m.scores,
       time: m.actualStartTime ?? m.scheduledStartTime ?? null,
       red: side("red"), blue: side("blue"),
@@ -102,8 +105,13 @@ export function normMatches(raw) {
 }
 
 export async function loadTeams(season, code) {
-  const { data, t, stale } = await api(`/events/${season}/${encodeURIComponent(code)}/teams`);
-  return { items: normTeams(data), t, stale };
+  const query = `{eventByCode(season:${Number(season)},code:${JSON.stringify(code)}){teams{teamNumber team{name}}}}`;
+  const [{ data, t, stale }, names] = await Promise.all([
+    api(`/events/${season}/${encodeURIComponent(code)}/teams`),
+    api(`names/${season}/${code}`, 3600000, query).catch(() => null),
+  ]);
+  const nameMap = new Map((names?.data?.data?.eventByCode?.teams ?? []).map((x) => [x.teamNumber, x.team?.name]));
+  return { items: normTeams(data).map((x) => ({ ...x, name: x.name || nameMap.get(x.number) || "" })), t, stale };
 }
 export async function loadMatches(season, code) {
   const { data, t, stale } = await api(`/events/${season}/${encodeURIComponent(code)}/matches`);

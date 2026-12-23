@@ -16,7 +16,7 @@ export default function TeamsTab({ cards, ftcMap, A, seen, our, event, onOpen, o
       number: (c) => c.number,
       todo: (c) => seen.get(c.number)?.count ?? 0,
     }[by];
-    return cards.filter((c) => !s || String(c.number).includes(s) || c.name?.toLowerCase().includes(s)).sort((a, b) => key(a) - key(b) || a.number - b.number);
+    return cards.filter((c) => !s || String(c.number).includes(s) || (c.name || ftcMap.get(c.number)?.name || "").toLowerCase().includes(s)).sort((a, b) => key(a) - key(b) || a.number - b.number);
   }, [cards, search, by, A, ftcMap, seen]);
 
   if (!cards.length) return html`<div className="card space-y-3 p-8 text-center">
@@ -37,7 +37,7 @@ export default function TeamsTab({ cards, ftcMap, A, seen, our, event, onOpen, o
           return html`<li key=${c.id} className="team-row">
             <button onClick=${() => onOpen(c.number)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left">
               <span className="min-w-0 flex-1">
-                <span className="block truncate"><span className=${`f-title text-xl ${c.number === our ? "ours" : "accent"}`}>${c.number}</span> ${c.name}</span>
+                <span className="block truncate"><span className=${`f-title text-xl ${c.number === our ? "ours" : "accent"}`}>${c.number}</span> ${c.name || f?.name}</span>
                 <span className="muted block text-sm">${[f?.rank != null && `Rank ${f.rank}`, f?.w != null && `${f.w}-${f.l ?? 0}-${f.t ?? 0}`,
                   r ? `${r.count} scouted` : "not scouted", r?.fails && `⚠ ${r.fails} with problems`].filter(Boolean).join(" · ")}</span>
               </span>

@@ -23,7 +23,7 @@ export default function TeamDetail({ team, ftc, an, keys, seen, onEdit, onField,
   const notes = TEXT_FIELDS.filter((f) => team[f.key]?.trim());
   const m = team.fieldMap, drawn = m && (m.start || m.path?.length || m.zones?.length);
   return html`
-    <${Modal} title=${`${team.number} ${team.name || ""}`} onClose=${onClose}>
+    <${Modal} title=${`${team.number} ${team.name || ftc?.name || ""}`} onClose=${onClose}>
       <div className="space-y-5">
         <div className="flex items-center gap-2">
           <button onClick=${onEdit} className="btn2 tall flex-1">Edit notes</button>
