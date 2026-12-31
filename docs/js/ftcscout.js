@@ -22,7 +22,7 @@ export async function api(path, maxAge = 15000, query) {
   try {
     const r = await (query
       ? fetch(GRAPHQL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query }) })
-      : fetch(BASE + path));
+      : fetch(path.startsWith("http") ? path : BASE + path));
     if (!r.ok) throw new Error(r.status === 404 ? "not found (404)" : `server error ${r.status}`);
     const d = await r.json();
     if (d.errors && !d.data) throw new Error("FTCScout is busy");

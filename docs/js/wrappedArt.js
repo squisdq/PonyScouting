@@ -4,7 +4,7 @@ export const shape = (name, x, y, w, turn = 0, keep = false) => ({ src: src(name
 const dark = "#0b0613";
 export const themes = {
   2026: {
-    ink: "#fff1cf", accent: "#ffc23d", pony: "ponyB", edges: ["#e39a1c", "#c97a0c", "#a45a08", "#7c3f0a", "#54290d"],
+    ink: "#fff1cf", accent: "#ffc23d", pony: "ponyB", globe: { land: "#ffbe00", sea: "#4a22c8", homePin: "pinHome" }, edges: ["#e39a1c", "#c97a0c", "#a45a08", "#7c3f0a", "#54290d"],
     skies: [
       { base: dark, glows: [[60, 60, 240, "#6d28c9", 0.75], [340, 330, 250, "#b0126e", 0.6], [30, 600, 230, "#8a4a06", 0.55]] },
       { base: dark, glows: [[320, 70, 250, "#b0126e", 0.65], [20, 330, 240, "#5a20b0", 0.75], [320, 620, 230, "#6d28c9", 0.6]] },
@@ -13,7 +13,7 @@ export const themes = {
     shapes: { a: "hex", b: "hex2", c: "flower", d: "drop", e: "flower2", f: "hex3", left: "shoe", right: "shoe2" },
   },
   2025: {
-    ink: "#efe8ff", accent: "#bfa2ff", pony: "ponyD", edges: ["#a77bf5", "#8556e6", "#6638c4", "#4a239b", "#30136e"],
+    ink: "#efe8ff", accent: "#bfa2ff", pony: "ponyD", globe: { land: "#12c8a0", sea: "#2438c9", homePin: "pinGold" }, edges: ["#a77bf5", "#8556e6", "#6638c4", "#4a239b", "#30136e"],
     skies: [
       { base: "#07060f", glows: [[60, 60, 240, "#5a20c4", 0.75], [340, 330, 250, "#1440a8", 0.65], [30, 600, 230, "#075c42", 0.6]] },
       { base: "#07060f", glows: [[320, 70, 250, "#1440a8", 0.7], [20, 330, 240, "#075c42", 0.6], [320, 620, 230, "#5a20c4", 0.7]] },

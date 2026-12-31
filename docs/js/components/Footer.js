@@ -1,7 +1,7 @@
 import { html, useState, useEffect } from "../html.js";
 import Modal from "./Modal.js";
 
-const UPDATED = "23 December 2026";
+const UPDATED = "31 December 2026";
 const LEGAL = {
   terms: {
     title: "Terms of use",
@@ -22,7 +22,7 @@ const LEGAL = {
       `Version of ${UPDATED}.`,
       "What we store on the server (Google Firebase / Firestore): your team's name and number, the access code, and everything you enter: sessions, scouting cards of other teams, match notes with optional initials of the scout, other notes, drawings on the field, the alliance pick list. There is no registration by e-mail or phone.",
       "What is stored on your device (in the browser): the list of your teams with access codes, the theme choice, the scout initials you typed, an offline copy of the data and a cache of FTCScout responses. To remove it, leave the team in the app or clear the site data in your browser settings.",
-      "The app uses no advertising and no analytics trackers. Data is not sold or passed to third parties, except the infrastructure the service runs on (Google Firebase, GitHub Pages) and the public FTCScout API, which only receives requests for event and team numbers.",
+      "The app uses no advertising and no analytics trackers. Data is not sold or passed to third parties, except the infrastructure the service runs on (Google Firebase, GitHub Pages) the public FTCScout API, which only receives requests for event and team numbers, and OpenStreetMap search, which only receives the city names of two teams when you open the twin team slide of the season recap.",
       "Data kept by Google is governed by Google's own terms and privacy policy.",
       "To delete a team's data from the server, delete the sessions in the app or contact the author (see the terms of use).",
     ],
@@ -33,6 +33,7 @@ const LEGAL = {
       "The schedule, match results, rankings and team statistics come from the public FTCScout API (ftcscout.org), which in turn uses FIRST data. We show them as they are: delays and errors are possible, and FIRST results are the official source.",
       "Match predictions, Power, OPR, EPA and consistency are calculated by the app itself from played matches and may differ from values on other sites. Early in an event there is little data, so the estimates are rough: such predictions are marked “Low data”. The prediction score counts every played match using only the matches before it.",
       "FTCScout has no connection to this app and is not responsible for how it works.",
+      "Season recap: team cities are placed on the globe with OpenStreetMap search, © OpenStreetMap contributors. The map outline is from Natural Earth. The music is our arrangement of Jingle Bells (James Pierpont, 1857) played with the MuseScore General instruments; the page sounds are by Ben Burnes (CC0).",
     ],
   },
   install: {

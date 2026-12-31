@@ -1,10 +1,33 @@
-import { html, useState, useEffect, useMemo } from "../html.js";
+import { html, React, useState, useEffect, useMemo } from "../html.js";
 import { loadPacks, loadSeason, findTwin, year } from "../wrapped.js";
 import { themes, shape, skyCss } from "../wrappedArt.js";
 import { buildCards, cardSvg, drawPoster } from "../wrappedCards.js";
-import { play, music, mute, isMuted } from "../wrappedSound.js";
+import { play, music, mute, isMuted, warm, hush } from "../wrappedSound.js";
+import { makeGlobe, warmEarth, landing } from "../wrappedGlobe.js";
 
-const Shapes = ({ list }) => list.map((p, i) => html`<img key=${i} className="shape" src=${p.src} alt="" draggable=${false} style=${{ "--x": `${p.x / 3.6}%`, "--big": p.keep ? 1 : 1.15, "--away": `${p.keep ? 0 : (p.x + p.w / 2 - 180) / 2.4}%`, top: `${p.y / 6.4}%`, width: `${p.w / 3.6}%`, "--turn": `${p.turn}deg`, "--i": i }} />`);
+function Globe({ options, style }) {
+  const canvas = React.useRef();
+  useEffect(() => {
+    let frame, live = true;
+    const begin = performance.now(), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const trot = still ? 0 : setInterval(() => play("hoof"), 288), land = setTimeout(() => { clearInterval(trot); play("found"); }, still ? 0 : landing * 1000);
+    makeGlobe(options, canvas.current.width).then((draw) => {
+      const tick = (now) => {
+        if (!live) return;
+        draw(canvas.current.getContext("2d"), still ? landing + 0.5 : (now - begin) / 1000);
+        if (!still) frame = requestAnimationFrame(tick);
+      };
+      tick(performance.now());
+    }).catch(() => {});
+    return () => { live = false; cancelAnimationFrame(frame); clearInterval(trot); clearTimeout(land); };
+  }, []);
+  return html`<canvas ref=${canvas} width="560" height="560" className="shape globe" style=${style}></canvas>`;
+}
+
+const Shapes = ({ list }) => list.map((p, i) => {
+  const style = { "--x": `${p.x / 3.6}%`, "--big": p.keep ? 1 : 1.15, "--away": `${p.keep ? 0 : (p.x + p.w / 2 - 180) / 2.4}%`, top: `${p.y / 6.4}%`, width: `${p.w / 3.6}%`, "--turn": `${p.turn}deg`, "--i": i };
+  return p.globe ? html`<${Globe} key=${i} options=${p.globe} style=${style} />` : html`<img key=${i} className="shape" src=${p.src} alt="" draggable=${false} style=${style} />`;
+});
 
 export const Snow = () => html`
     <div className="snow" aria-hidden="true">${Array.from({ length: 45 }, (_, i) => html`<i key=${i} style=${{ left: `${(i * 37.7) % 100}%`, "--size": `${3 + (i * 7) % 6}px`, "--time": `${8 + (i * 5) % 9}s`, "--delay": `${-(i * 3.7) % 17}s`, "--drift": `${(i * 29) % 80 - 40}px` }}></i>`)}</div>`;
@@ -88,9 +111,10 @@ function Story({ data, onBack }) {
   useEffect(() => { cards.flatMap((c) => c.shapes).forEach((p) => { new Image().src = p.src; }); }, [cards]);
   useEffect(() => {
     let live = true;
+    warmEarth(themes[data.season].globe).catch(() => {});
     findTwin(data).then((t) => live && t && setAt((now) => { if (now < cards.length - 2) setTwin(t); return now; })).catch(() => {});
     music(true);
-    const onHide = () => music(!document.hidden);
+    const onHide = () => hush(document.hidden);
     document.addEventListener("visibilitychange", onHide);
     return () => { live = false; music(false); document.removeEventListener("visibilitychange", onHide); };
   }, []);
@@ -108,7 +132,7 @@ function Story({ data, onBack }) {
   return html`
     <section className=${`story ${paused || held ? "story-still" : ""}`} style=${{ background: skyCss(card.sky) }}>
       ${sharing ? html`<${Share} card=${card} data=${data} onClose=${() => setSharing(false)} />` : html`
-        <div className="story-bars" aria-hidden="true">${cards.map((_, i) => html`<i key=${`${i}-${i === at}`} className=${i < at ? "done" : i === at ? "now" : ""}><b onAnimationEnd=${() => go(1)}></b></i>`)}</div>
+        <div className="story-bars" aria-hidden="true">${cards.map((_, i) => html`<i key=${`${i}-${i === at}`} className=${i < at ? "done" : i === at ? "now" : ""}><b style=${{ "--time": `${card.time ?? 7}s` }} onAnimationEnd=${() => go(1)}></b></i>`)}</div>
         <header className="story-top"><span>${data.seasonName} wrapped</span>
           ${!last && html`<button className="round" onClick=${() => setPaused(!paused)} aria-label=${paused ? "Play" : "Pause"}><${Icon} name=${paused ? "play" : "pause"} /></button>`}
           <${SoundButton} /><button className="round" onClick=${onBack} aria-label="Close"><${Icon} name="close" /></button></header>
@@ -128,7 +152,7 @@ export default function Wrapped({ number, suggested, onBack }) {
   const fail = (e) => setError(e.message.includes("404") ? `Team ${number} was not found on FTCScout.` : `Could not load the data: ${e.message}.`);
 
   useEffect(() => {
-    document.fonts.load('20px "Tobi"'); document.fonts.load('20px "Tobi Light"');
+    warm(); document.fonts.load('20px "Tobi"'); document.fonts.load('20px "Tobi Light"');
     if (number) loadPacks(Number(number)).then(setTeam).catch(fail);
     const onKey = (e) => e.key === "Escape" && onBack();
     window.addEventListener("keydown", onKey);
