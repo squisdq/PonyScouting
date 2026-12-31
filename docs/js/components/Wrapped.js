@@ -172,7 +172,7 @@ export default function Wrapped({ number, suggested, onBack }) {
         <p>${error || (team ? `${team.name} has no matches yet. Your story is only beginning.` : "Your season as a story. Just enter a team number.")}</p>
         <form onSubmit=${submit} className="wrap-form">
           <label htmlFor="wrapteam">FTC team number</label>
-          <div><input id="wrapteam" inputMode="numeric" pattern="[1-9][0-9]*" required=${true} placeholder="12345" value=${value} onChange=${(e) => setValue(e.target.value.trim())} /><button className="wrap-btn">Show</button></div>
+          <div><input id="wrapteam" maxLength="6" inputMode="numeric" pattern="[1-9][0-9]*" required=${true} placeholder="12345" value=${value} onChange=${(e) => setValue(e.target.value.trim())} /><button className="wrap-btn">Show</button></div>
         </form>
         <p className="wrap-small">Match data from FTCScout. Unofficial, not affiliated with FIRST®.</p>
       </section>`

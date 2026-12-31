@@ -25,7 +25,7 @@ export async function api(path, maxAge = 15000, query) {
       : fetch(path.startsWith("http") ? path : BASE + path));
     if (!r.ok) throw new Error(r.status === 404 ? "not found (404)" : `server error ${r.status}`);
     const d = await r.json();
-    if (d.errors && !d.data) throw new Error("FTCScout is busy");
+    if (d.errors) throw new Error("FTCScout is busy");
     const t = Date.now();
     lsSet(key, JSON.stringify({ t, d }));
     return { data: d, t, stale: false };

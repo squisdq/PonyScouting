@@ -1,4 +1,4 @@
-const V = "pony-v6";
+const V = "pony-v7";
 const ALLOW = ["cdn.tailwindcss.com", "esm.sh", "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 const CORE = ["./", "./index.html", "./css/theme.css", "./manifest.webmanifest",
   "./img/bg.jpg", "./img/bg-dark.jpg", "./img/field.webp", "./img/favicon.png", "./fonts/Tobi.woff2", "./fonts/Tobi-Light.woff2",
