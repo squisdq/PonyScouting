@@ -1,5 +1,5 @@
 const src = (name) => new URL(`../img/wrapped/${name}.webp`, import.meta.url).href;
-export const shape = (name, x, y, w, turn = 0) => ({ src: src(name), name, x, y, w, turn });
+export const shape = (name, x, y, w, turn = 0, keep = false) => ({ src: src(name), name, x, y, w, turn, keep });
 
 const dark = "#0b0613";
 export const themes = {

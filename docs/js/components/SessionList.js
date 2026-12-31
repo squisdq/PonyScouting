@@ -68,7 +68,7 @@ export default function SessionList({ ws, workspaces, onOpen, onEnter, onSwitch,
     s.createdAt?.toDate().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) ?? "saving…";
 
   return html`
-    <div className="mx-auto max-w-3xl px-5 pb-10 pt-14">
+    <div className="home-list mx-auto max-w-3xl px-5 pb-10 pt-14">
       <header className="mb-8">
         <h1 className="f-title text-5xl leading-tight sm:text-6xl">Pony Scouting</h1>
         <p className="mt-2 text-xl">Choose a competition or add a new one</p>

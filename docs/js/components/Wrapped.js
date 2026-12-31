@@ -1,9 +1,10 @@
 import { html, useState, useEffect, useMemo } from "../html.js";
-import { loadPacks, loadSeason, year } from "../wrapped.js";
+import { loadPacks, loadSeason, findTwin, year } from "../wrapped.js";
 import { themes, shape, skyCss } from "../wrappedArt.js";
 import { buildCards, cardSvg, drawPoster } from "../wrappedCards.js";
+import { play, music, mute, isMuted } from "../wrappedSound.js";
 
-const Shapes = ({ list }) => list.map((p, i) => html`<img key=${i} className="shape" src=${p.src} alt="" draggable=${false} style=${{ left: `${p.x / 3.6}%`, top: `${p.y / 6.4}%`, width: `${p.w / 3.6}%`, "--turn": `${p.turn}deg`, "--i": i }} />`);
+const Shapes = ({ list }) => list.map((p, i) => html`<img key=${i} className="shape" src=${p.src} alt="" draggable=${false} style=${{ "--x": `${p.x / 3.6}%`, "--big": p.keep ? 1 : 1.15, "--away": `${p.keep ? 0 : (p.x + p.w / 2 - 180) / 2.4}%`, top: `${p.y / 6.4}%`, width: `${p.w / 3.6}%`, "--turn": `${p.turn}deg`, "--i": i }} />`);
 
 export const Snow = () => html`
     <div className="snow" aria-hidden="true">${Array.from({ length: 45 }, (_, i) => html`<i key=${i} style=${{ left: `${(i * 37.7) % 100}%`, "--size": `${3 + (i * 7) % 6}px`, "--time": `${8 + (i * 5) % 9}s`, "--delay": `${-(i * 3.7) % 17}s`, "--drift": `${(i * 29) % 80 - 40}px` }}></i>`)}</div>`;
@@ -13,7 +14,7 @@ function Winter() {
   return html`
     <div className="winter">
       <img src=${shape("tree").src} alt="" />
-      <button className="hop" onClick=${() => setHops(hops + 1)} aria-label="Pony"><img key=${hops} className=${hops ? "hopping" : ""} src=${shape(hops > 6 ? "ponyD" : "ponyB").src} alt="" /></button>
+      <button className="hop" onClick=${() => { play("hop"); setHops(hops + 1); }} aria-label="Pony"><img key=${hops} className=${hops ? "hopping" : ""} src=${shape(hops > 6 ? "ponyD" : "ponyB").src} alt="" /></button>
     </div>`;
 }
 
@@ -48,39 +49,73 @@ function Share({ card, data, onClose }) {
     <section className="wrap-share">
       <div className="wrap-seg">${["Story", "Post"].map((t, i) => html`<button key=${t} aria-pressed=${post === !!i} onClick=${() => setPost(!!i)}>${t}</button>`)}</div>
       <div className="wrap-preview">${item ? html`<img src=${item.url} alt=${card.alt} />` : html`<p>${status || "Drawing your picture…"}</p>`}</div>
-      ${item && html`<div className="wrap-actions">
+      ${item && html`<div className="wrap-side"><div className="wrap-actions">
         ${navigator.canShare?.({ files: [item.file] }) ? html`<button className="wrap-btn" onClick=${share}>Share</button>`
           : window.ClipboardItem && html`<button className="wrap-btn" onClick=${copy}>Copy image</button>`}
         <a className="wrap-btn wrap-btn2" href=${item.url} download=${item.file.name}>Save image</a>
       </div>
-      <p className="wrap-status" role="status">${status || "Instagram, Telegram and more"}</p>`}
+      <p className="wrap-status" role="status">${status || "Instagram, Telegram and more"}</p></div>`}
       <button className="wrap-back" onClick=${onClose}>Back to the story</button>
     </section>`;
 }
 
+const icons = { pause: "M7 5v14M17 5v14", play: "M7 4l12 8-12 8z", sound: "M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a9 9 0 010 12", muted: "M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6", close: "M5 5l14 14M19 5L5 19", back: "M15 4l-8 8 8 8", next: "M9 4l8 8-8 8" };
+const Icon = ({ name }) => html`<svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d=${icons[name]} /></svg>`;
+
+function SoundButton() {
+  const [off, setOff] = useState(isMuted);
+  return html`<button className="round" onClick=${() => { mute(!off); setOff(!off); }} aria-label=${off ? "Turn sound on" : "Turn sound off"}><${Icon} name=${off ? "muted" : "sound"} /></button>`;
+}
+
+let pressedAt = 0;
 function Story({ data, onBack }) {
-  const cards = useMemo(() => buildCards(data), []);
+  const [twin, setTwin] = useState(null);
+  const cards = useMemo(() => buildCards(data, twin), [twin]);
   const [at, setAt] = useState(0);
   const [sharing, setSharing] = useState(false);
-  const card = cards[at], front = useMemo(() => cardSvg(card), [at]);
-  const go = (by) => setAt(Math.max(0, Math.min(cards.length - 1, at + by)));
+  const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false);
+  const card = cards[at], front = useMemo(() => cardSvg(card), [card]), last = at === cards.length - 1;
+  const go = (by) => {
+    const to = Math.max(0, Math.min(cards.length - 1, at + by));
+    if (to === at) return;
+    play(by < 0 ? "back" : "next"); play(cards[to].sound);
+    setAt(to);
+  };
+  const press = { onPointerDown: () => { pressedAt = Date.now(); setHeld(true); }, onPointerUp: () => setHeld(false), onPointerLeave: () => setHeld(false), onPointerCancel: () => setHeld(false) };
+  const tap = (by) => (e) => { if (!e.detail || Date.now() - pressedAt < 350) go(by); };
 
-  useEffect(() => { cards.flatMap((c) => c.shapes).forEach((p) => { new Image().src = p.src; }); }, []);
+  useEffect(() => { cards.flatMap((c) => c.shapes).forEach((p) => { new Image().src = p.src; }); }, [cards]);
   useEffect(() => {
-    const onKey = (e) => { if (!sharing && e.key === "ArrowRight") go(1); if (!sharing && e.key === "ArrowLeft") go(-1); };
+    let live = true;
+    findTwin(data).then((t) => live && t && setAt((now) => { if (now < cards.length - 2) setTwin(t); return now; })).catch(() => {});
+    music(true);
+    const onHide = () => music(!document.hidden);
+    document.addEventListener("visibilitychange", onHide);
+    return () => { live = false; music(false); document.removeEventListener("visibilitychange", onHide); };
+  }, []);
+  useEffect(() => {
+    const onKey = (e) => {
+      if (sharing) return;
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+      if (e.key === " ") { e.preventDefault(); setPaused(!paused); }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
 
   return html`
-    <section className="story" style=${{ background: skyCss(card.sky) }}>
+    <section className=${`story ${paused || held ? "story-still" : ""}`} style=${{ background: skyCss(card.sky) }}>
       ${sharing ? html`<${Share} card=${card} data=${data} onClose=${() => setSharing(false)} />` : html`
-        <div className="story-bars" aria-hidden="true">${cards.map((_, i) => html`<i key=${i} className=${i <= at ? "on" : ""}></i>`)}</div>
-        <header className="story-top"><span>${data.seasonName} wrapped</span><button onClick=${onBack} aria-label="Close">×</button></header>
+        <div className="story-bars" aria-hidden="true">${cards.map((_, i) => html`<i key=${`${i}-${i === at}`} className=${i < at ? "done" : i === at ? "now" : ""}><b onAnimationEnd=${() => go(1)}></b></i>`)}</div>
+        <header className="story-top"><span>${data.seasonName} wrapped</span>
+          ${!last && html`<button className="round" onClick=${() => setPaused(!paused)} aria-label=${paused ? "Play" : "Pause"}><${Icon} name=${paused ? "play" : "pause"} /></button>`}
+          <${SoundButton} /><button className="round" onClick=${onBack} aria-label="Close"><${Icon} name="close" /></button></header>
         <div key=${at} className="stage"><${Shapes} list=${card.shapes} /><div className="stage-text" role="img" aria-label=${card.alt} dangerouslySetInnerHTML=${{ __html: front }}></div></div>
-        <button className="story-prev" onClick=${() => go(-1)} disabled=${at === 0} aria-label="Previous slide"></button>
-        <button className="story-next" onClick=${() => go(1)} disabled=${at === cards.length - 1} aria-label="Next slide"></button>
-        <button className="wrap-btn story-share" onClick=${() => setSharing(true)}>Share this slide</button>`}
+        <button className="story-prev" ...${press} onClick=${tap(-1)} disabled=${at === 0} aria-label="Previous slide"><${Icon} name="back" /></button>
+        <button className="story-next" ...${press} onClick=${tap(1)} disabled=${last} aria-label="Next slide"><${Icon} name="next" /></button>
+        <button className="wrap-btn story-share" onClick=${() => { play("share"); setSharing(true); }}>Share this slide</button>`}
     </section>`;
 }
 
@@ -100,8 +135,8 @@ export default function Wrapped({ number, suggested, onBack }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const choose = (p) => { setSeason(p.season); loadSeason(team, p.season).then(setData).catch(fail); };
-  const back = () => { if (season) { setSeason(null); setData(null); setError(""); } else onBack(); };
+  const choose = (p) => { play("next"); music(true); setSeason(p.season); loadSeason(team, p.season).then(setData).catch(fail); };
+  const back = () => { if (season) { music(false); setSeason(null); setData(null); setError(""); } else onBack(); };
   const submit = (e) => { e.preventDefault(); if (value === number) location.reload(); else location.hash = `#/wrapped/${value}`; };
 
   if (data) return html`<main className="wrap"><${Story} data=${data} onBack=${back} /></main>`;
@@ -128,7 +163,7 @@ export default function Wrapped({ number, suggested, onBack }) {
 
   return html`
     <main className="wrap" style=${{ background: skyCss(themes[2026].skies[1]) }}>
-      <header className="wrap-top"><button className="wrap-back" onClick=${back}>‹ Back</button></header>
+      <header className="wrap-top"><button className="wrap-back" onClick=${back}>‹ Back</button><${SoundButton} /></header>
       ${body}
     </main>`;
 }

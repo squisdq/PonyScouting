@@ -39,7 +39,7 @@ function stack(y, items, x = 28, room = 304, anchor = "start") {
 const note = (t, gap = 12) => ({ t, size: 20, color: soft, font: light, gap });
 const small = (t, gap = 4) => ({ t, size: 15, color: soft, font: light, gap });
 
-export function buildCards(d) {
+export function buildCards(d, twin) {
   const theme = themes[d.season], s = theme.shapes, [skyA, skyB, skyC] = theme.skies;
   const name = (n) => splitName(d.names[n])[0];
   const big = (t, size) => ({ t: String(t), size, color: theme.ink, edges: theme.edges, gap: 12, max: 1 });
@@ -53,21 +53,25 @@ export function buildCards(d) {
       texts: stack(232, [note("You won"), big(d.wins, 170), note(`of ${matchWord(d.matches)}. That is ${d.winRate}%.`, 6)]) },
     { sky: skyC, shapes: [shape("horn", -20, 45, 165, -24), shape(s.b, 205, 70, 170, 12), shape(s.a, 215, 510, 175, -10), shape(s.e, -60, 520, 155, 8)],
       texts: stack(204, [{ t: "Your best score", size: 36 }, big(d.best.us, 150), { ...note(`against ${d.best.them}${d.best.partners.length ? `, with ${d.best.partners.map(name).join(" and ")}` : ""}, ${d.best.event}`, 6), max: 3 }]) },
-    d.herd.length > 2 && { sky: skyB, shapes: [shape(theme.pony, 205, 52, 160), shape(s.d, -30, 540, 115, -14)],
+    d.herd.length > 2 && { sky: skyB, shapes: [shape(theme.pony, 205, 52, 160, 0, true), shape(s.d, -30, 540, 115, -14)],
       boxes: d.herd.map((_, i) => [20, 206 + i * 70, 320, 60, 18]),
       texts: [...stack(118, [{ t: "Your herd", size: 46, max: 1 }, small("Teams you played with most", 6)], 24, 200), ...d.herd.flatMap((t, i) => { const [row] = [stack(0, [{ t: name(t.n), size: 20, font: nameFont(name(t.n)), max: 2 }], 72, 176)], middle = 236 + i * 70; return [
         { t: String(i + 1), x: 36, y: middle + 11, size: 32, color: theme.accent, font: bold, anchor: "start" },
         ...row.map((l, k) => ({ ...l, y: middle + l.size * 0.33 + (k - (row.length - 1) / 2) * l.size * 1.05 })),
         { t: matchWord(t.games), x: 326, y: middle + 6, size: 16, color: soft, font: light, anchor: "end" }]; })] },
-    d.soulmate && { sky: skyC, shapes: [shape(s.left, 20, 60, 190, -14), shape(s.right, 140, 80, 190, 16), shape("cloudP", 190, 500, 190), shape(s.c, -45, 500, 150)],
+    d.soulmate && { sky: skyC, shapes: [shape(s.left, 20, 60, 190, -14, true), shape(s.right, 140, 80, 190, 16, true), shape("cloudP", 190, 500, 190), shape(s.c, -45, 500, 150)],
       texts: stack(274, [note("Your soulmate is"), ...title(d.names[d.soulmate.n]), note(`Friendship did its magic in ${d.soulmate.wins} of your ${matchWord(d.soulmate.games)} together.`)]) },
-    d.nemesis && { sky: danger, shapes: [shape("spike", 110, 45, 250), shape("spikeB", -70, 100, 190, 20), shape("spikeB", 210, 470, 200, -10), shape("cloudB", -60, 500, 200)],
+    d.nemesis && { sky: danger, sound: "danger", shapes: [shape("spike", 110, 45, 250), shape("spikeB", -70, 100, 190, 20), shape("spikeB", 210, 470, 200, -10), shape("cloudB", -60, 500, 200)],
       texts: stack(288, [note("Your nemesis is"), ...title(d.names[d.nemesis.n]), note(`They beat you ${times(d.nemesis.losses)}. ${d.nemesis.wins ? `You got them back ${times(d.nemesis.wins)}.` : "Next season, maybe."}`)]) },
     d.top && { sky: skyA, shapes: [shape("star", 175, 55, 190, 8), shape(s.b, -55, 90, 170, -20), shape(s.a, 215, 495, 175), shape(s.d, -25, 510, 130, -12)],
       texts: stack(236, [note(`In ${d.top.area} you are in the top`), big(`${Math.max(0.1, (d.top.rank / d.top.count) * 100).toFixed(1).replace(/\.0$/, "")}%`, 140), note(`Rank ${d.top.rank.toLocaleString("en")} of ${d.top.count.toLocaleString("en")} teams in the world.`, 6)]) },
-    { sky: skyC, shapes: [shape("cloudP", 65, 160, 230), shape(theme.pony, 72, 34, 215), shape(badges[d.type.key], 14, 62, 112, -12), shape(s.a, 275, 540, 125, 10), shape(s.c, -62, 545, 120)],
+    twin && { sky: skyB, sound: "found", shapes: [shape("globe", 62, 44, 236, 0, true), shape("horn", -55, 70, 130, -20), shape(s.b, 285, 90, 115, 14), shape("cloudB", -70, 520, 180), shape(s.c, 285, 525, 120)], boxes: [[20, 442, 320, 88, 22]],
+      texts: [...stack(286, [note("Your twin team lives in"), ...title(twin.city, 60, 1).slice(0, 1), { ...note(twin.land, 6), size: 26, max: 1 }]),
+        ...stack(446, [{ t: splitName(twin.name)[0], size: 24, font: nameFont(splitName(twin.name)[0]), max: 2, gap: 8 }, small(`FTC ${twin.number}`, 3)], 40, 190), ...stack(446, [{ t: `${twin.alike}%`, size: 42, color: theme.accent, gap: 5 }, small("alike", 2)], 322, 90, "end"),
+        ...stack(532, [{ ...small("by autonomous, TeleOp and endgame", 6), max: 1 }], 180, 300, "middle")] },
+    { sky: skyC, sound: "magic", shapes: [shape("cloudP", 65, 160, 230), shape(theme.pony, 72, 34, 215), shape(badges[d.type.key], 14, 62, 112, -12, true), shape(s.a, 275, 540, 125, 10), shape(s.c, -62, 545, 120)],
       texts: stack(328, [note("This season you were a"), { ...big(d.type.name.replace(" Pony", ""), 68), gap: 6 }, { ...big("Pony", 68), gap: 6 }, note(d.type.text, 4)], 180, 304, "middle") },
-    { sky: skyB, final: true, shapes: [shape(theme.pony, 184, 56, 170), shape(badges[d.type.key], 146, 70, 76, -12)], boxes: [[20, 226, 320, 336, 24]],
+    { sky: skyB, final: true, shapes: [shape(theme.pony, 184, 56, 170, 0, true), shape(badges[d.type.key], 146, 70, 76, -12, true)], boxes: [[20, 226, 320, 336, 24]],
       texts: [...stack(84, [{ t: `${d.seasonName} wrapped`, size: 18, color: theme.accent }, ...title(d.name, 56, 4).slice(0, 1), small(`FTC ${d.number}`)], 24, 132),
         ...[[d.matches, "matches"], [d.wins, "wins"], [d.best.us, "best score"], [d.minutes, "minutes played"]].flatMap(([v, l], i) => stack(236 + (i > 1 ? 74 : 0), [{ t: String(v), size: 40, color: theme.ink }, small(l, 2)], i % 2 ? 190 : 40, 136)),
         ...[["We are", d.type.name], d.soulmate && ["Soulmate", name(d.soulmate.n)], d.top && [`Best at ${d.top.area.replace("the overall ranking", "everything")}`, `Rank ${d.top.rank.toLocaleString("en")} of ${d.top.count.toLocaleString("en")}`]].filter(Boolean)

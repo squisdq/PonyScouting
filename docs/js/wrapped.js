@@ -49,13 +49,33 @@ export function buildWrapped(matches, stats) {
   };
 }
 
+const phases = ["auto", "dc", "eg"];
+const records = (key, season, skip, take, fields) => `${key}:tepRecords(season:${season},sortDir:Desc,region:All,type:All,remote:All,skip:${skip},take:${take}){data{data{${fields}}}}`;
+
+export async function findTwin({ number, season, stats, country }) {
+  if (!stats?.tot) return null;
+  const spots = Array.from({ length: 11 }, (_, i) => Math.round(stats.tot.rank * 1.17 ** i) - 1);
+  const probe = await api(`twinprobe:${number}:${season}`, day, `{${spots.map((s, i) => records(`p${i}`, season, s, 1, `stats{...on TeamEventStats${season}{opr{totalPointsNp}}}`)).join(" ")}}`);
+  const place = spots.findIndex((_, i) => (probe.data.data[`p${i}`].data[0]?.data.stats?.opr?.totalPointsNp ?? -99) <= stats.tot.value);
+  const from = Math.max(0, spots.at(place) - 100);
+  const near = await api(`twin:${number}:${season}`, day, `{${[0, 1, 2, 3].map((i) => records(`r${i}`, season, from + i * 50, 50, `team{number name location{city state country} quickStats(season:${season}){auto{value} dc{value} eg{value}}}`)).join(" ")}}`);
+  const total = phases.reduce((sum, k) => sum + Math.abs(stats[k].value), 0);
+  const [best] = Object.values(near.data.data).flatMap((r) => r.data.map((x) => x.data.team))
+    .filter((t) => t.quickStats && t.location.city && t.number !== number && t.location.country !== country)
+    .map((t) => ({ ...t, alike: Math.round(100 - (100 * phases.reduce((sum, k) => sum + Math.abs(t.quickStats[k].value - stats[k].value), 0)) / total) }))
+    .sort((a, b) => b.alike - a.alike);
+  if (!(best?.alike >= 60)) return null;
+  const { city, state, country: land } = best.location;
+  return { number: best.number, name: best.name, alike: Math.min(99, best.alike), city: city.trim(), land: ["USA", "Canada"].includes(land) ? `${state}, ${land}` : land };
+}
+
 export async function loadPacks(number) {
   const team = await getTeam(number);
   const packs = await Promise.all([year, year - 1].map(async (s) => ({ season: s, name: cut(s), matches: (await getMatches(number, s)).length })));
-  return { number, name: team.name, packs: packs.filter((p) => p.matches) };
+  return { number, name: team.name, country: team.country, packs: packs.filter((p) => p.matches) };
 }
 
-export async function loadSeason({ number, name }, season) {
+export async function loadSeason({ number, name, country }, season) {
   const [mine, stats] = await Promise.all([
     getMatches(number, season),
     api(`/teams/${number}/quick-stats?season=${season}`, hour).then((r) => r.data).catch(() => null),
@@ -77,5 +97,5 @@ export async function loadSeason({ number, name }, season) {
   const data = buildWrapped(matches, stats);
   const people = new Set([...data.herd, data.soulmate, data.nemesis].filter(Boolean).map((t) => t.n).concat(data.best.partners));
   const names = Object.fromEntries(await Promise.all([...people].map(async (n) => [n, (await getTeam(n).catch(() => null))?.name ?? `Team ${n}`])));
-  return { ...data, number, name, season, seasonName: cut(season), names };
+  return { ...data, number, name, country, season, stats, seasonName: cut(season), names };
 }

@@ -27,7 +27,7 @@ export default function AuthScreen({ onEnter, compact }) {
   };
   const share = () => navigator.share?.({ title: "Pony Scouting", text: `Access code for team ${created.name}: ${fmtCode(created.code)}` }).catch(() => {});
 
-  const wrap = compact ? "" : "mx-auto max-w-lg px-5 pb-16 pt-14";
+  const wrap = compact ? "" : "home-auth mx-auto max-w-lg px-5 pb-16 pt-14";
   return html`
     <div className=${wrap}>
       ${!compact && html`<header className="mb-8">
