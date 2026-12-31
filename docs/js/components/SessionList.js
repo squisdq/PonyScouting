@@ -6,6 +6,7 @@ import Modal from "./Modal.js";
 import AuthScreen from "./AuthScreen.js";
 import { EventSearch } from "./EventLink.js";
 import Menu from "./Menu.js";
+import { WrappedLink } from "./Wrapped.js";
 
 function AccountModal({ ws, workspaces, onClose, onEnter, onSwitch, onLeave }) {
   const [show, setShow] = useState(false);
@@ -76,6 +77,8 @@ export default function SessionList({ ws, workspaces, onOpen, onEnter, onSwitch,
           <button onClick=${() => setAccount(true)} className="btn2">👥 ${ws.name}</button>
         </div>
       </header>
+
+      <${WrappedLink} number=${ws.number} />
 
       ${error && html`<p className="err mb-4 p-3">Firebase error: ${error}</p>`}
 

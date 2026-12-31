@@ -4,11 +4,11 @@ import { demoTeam } from "./demo.js";
 import AuthScreen from "./components/AuthScreen.js";
 import SessionList from "./components/SessionList.js";
 import SessionView from "./components/SessionView.js";
-import ThemeToggle from "./components/ThemeToggle.js";
 import Footer from "./components/Footer.js";
 import Onboarding from "./components/Onboarding.js";
+import Wrapped from "./components/Wrapped.js";
 
-const readHash = () => window.location.hash.match(/^#\/s\/(.+)$/)?.[1] ?? (window.location.hash === "#/demo" ? "demo" : null);
+const readHash = () => window.location.hash.match(/^#\/s\/(.+)$/)?.[1] ?? (window.location.hash === "#/demo" ? "demo" : window.location.hash.startsWith("#/wrapped") ? window.location.hash : null);
 
 export default function App() {
   const [list, setList] = useState(loadWorkspaces);
@@ -29,10 +29,13 @@ export default function App() {
   const leave = (code) => { const l = list.filter((w) => w.code !== code); commit(l, l[0]?.code ?? null); };
 
   const demo = window.location.hash === "#/demo";
-  const inSession = demo || (ws && sessionId);
+  const wrapped = sessionId?.startsWith("#/wrapped");
+  const inSession = demo || wrapped || (ws && sessionId);
   const goHome = () => (window.location.hash = "");
 
-  const page = demo
+  const page = wrapped
+    ? html`<${Wrapped} key=${sessionId} number=${sessionId.match(/\/(\d+)$/)?.[1]} suggested=${ws?.number} onBack=${goHome} />`
+    : demo
     ? html`<${SessionView} key="demo" ws=${demoTeam} sessionId="demo" onBack=${goHome} onGuide=${() => setGuide(true)} />`
     : !ws
     ? html`<${AuthScreen} onEnter=${enter} />`
@@ -41,5 +44,5 @@ export default function App() {
     : html`<${SessionList} ws=${ws} workspaces=${list} onOpen=${(id) => (window.location.hash = `#/s/${id}`)}
              onEnter=${enter} onSwitch=${switchTo} onLeave=${leave} />`;
 
-  return html`<${React.Fragment}>${page}${!inSession && html`<${Footer} onGuide=${() => setGuide(true)} /><${ThemeToggle} />`}${guide && html`<${Onboarding} onClose=${() => setGuide(false)} />`}<//>`;
+  return html`<${React.Fragment}>${inSession ? page : html`<div className="night">${page}<${Footer} onGuide=${() => setGuide(true)} /></div>`}${guide && html`<${Onboarding} onClose=${() => setGuide(false)} />`}<//>`;
 }

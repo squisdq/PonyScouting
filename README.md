@@ -14,6 +14,7 @@ A mobile-first scouting app for **FIRST® Tech Challenge** teams. Scouts record 
 - **FTCScout integration.** Find an event by city, name or code. Teams, schedule, results and rankings are added automatically.
 - **Power.** One number per team: the points a robot usually adds to its alliance. OPR, an EPA-style rating and consistency are one tap away.
 - **Alliance selection tools.** A drag-and-drop pick list, a comparison table and partner suggestions that favor teams strong where yours is weak.
+- **2026 wrapped.** A team's season as an animated story at `#/wrapped/19163`; any slide can be shared as a story or a post. Uses only FTCScout data, no sign-in.
 - **Demo.** Try the app with made-up teams at `#/demo`, without signing in.
 - **Field canvas.** Mark autonomous start points, driving paths and pickup zones directly on the field image.
 - **PWA and offline mode.** Install it to the home screen. Everything you add offline are saved on the device and synced when the internet returns.
@@ -52,6 +53,9 @@ docs/
     ftcscout.js            API client and cache
     store.js               session data: teams, match notes
     demo.js                made-up event for the demo
+    wrapped.js             season recap: data and pony types
+    wrappedArt.js          colours and 3D shapes (img/wrapped)
+    wrappedCards.js        slides and story / post images
     analytics.js           predictions, Power, OPR, EPA, suggestions
     components/            screens and tabs
 ```

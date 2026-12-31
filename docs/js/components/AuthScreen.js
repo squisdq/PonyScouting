@@ -1,4 +1,5 @@
 import { html, useState } from "../html.js";
+import { WrappedLink } from "./Wrapped.js";
 import { registerWorkspace, findWorkspace, fmtCode } from "../workspace.js";
 
 export default function AuthScreen({ onEnter, compact }) {
@@ -32,7 +33,8 @@ export default function AuthScreen({ onEnter, compact }) {
       ${!compact && html`<header className="mb-8">
         <h1 className="f-title text-5xl leading-tight sm:text-6xl">Pony Scouting</h1>
         <p className="mt-2 text-xl">Scout FTC robots together and see who wins the next match.</p>
-      </header>`}
+      </header>
+      <${WrappedLink} />`}
 
       ${created
         ? html`<div className="card space-y-4 p-5">
