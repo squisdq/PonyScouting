@@ -6,7 +6,7 @@ import SessionList from "./components/SessionList.js";
 import SessionView from "./components/SessionView.js";
 import Footer from "./components/Footer.js";
 import Onboarding from "./components/Onboarding.js";
-import Wrapped from "./components/Wrapped.js";
+import Wrapped, { Snow } from "./components/Wrapped.js";
 
 const readHash = () => window.location.hash.match(/^#\/s\/(.+)$/)?.[1] ?? (window.location.hash === "#/demo" ? "demo" : window.location.hash.startsWith("#/wrapped") ? window.location.hash : null);
 
@@ -44,5 +44,5 @@ export default function App() {
     : html`<${SessionList} ws=${ws} workspaces=${list} onOpen=${(id) => (window.location.hash = `#/s/${id}`)}
              onEnter=${enter} onSwitch=${switchTo} onLeave=${leave} />`;
 
-  return html`<${React.Fragment}>${inSession ? page : html`<div className="night">${page}<${Footer} onGuide=${() => setGuide(true)} /></div>`}${guide && html`<${Onboarding} onClose=${() => setGuide(false)} />`}<//>`;
+  return html`<${React.Fragment}>${inSession ? page : html`<div className="night">${page}<${Snow} /><${Footer} onGuide=${() => setGuide(true)} /></div>`}${guide && html`<${Onboarding} onClose=${() => setGuide(false)} />`}<//>`;
 }

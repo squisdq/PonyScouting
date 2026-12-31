@@ -1,4 +1,4 @@
-const V = "pony-v3";
+const V = "pony-v4";
 const ALLOW = ["cdn.tailwindcss.com", "esm.sh", "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 const CORE = ["./", "./index.html", "./css/theme.css", "./manifest.webmanifest",
   "./img/bg.jpg", "./img/bg-dark.jpg", "./img/field.webp", "./img/favicon.png", "./fonts/Tobi.woff2", "./fonts/Tobi-Light.woff2",
@@ -10,7 +10,7 @@ const CORE = ["./", "./index.html", "./css/theme.css", "./manifest.webmanifest",
   "./js/demo.js", "./js/firebase.js", "./js/ftcscout.js", "./js/hooks.js", "./js/html.js",
   "./js/main.js", "./js/offline.js", "./js/store.js", "./js/workspace.js",
   "./js/wrapped.js", "./js/wrappedArt.js", "./js/wrappedCards.js", "./js/components/Wrapped.js",
-  ..."ballG ballP bolt cloudB cloudP crown drop flower flower2 gear glass hex hex2 hex3 horn pad ponyB ponyD shoe shoe2 shoeG shoeP spike spikeB star sun tubeB tubeG".split(" ").map((n) => `./img/wrapped/${n}.webp`)];
+  ..."ballG ballP bolt cloudB cloudP crown drop flower flower2 gear glass hex hex2 hex3 horn pad ponyB ponyD shoe shoe2 shoeG shoeP spike spikeB star sun tree tubeB tubeG".split(" ").map((n) => `./img/wrapped/${n}.webp`)];
 
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {

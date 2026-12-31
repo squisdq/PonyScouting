@@ -5,13 +5,25 @@ import { buildCards, cardSvg, drawPoster } from "../wrappedCards.js";
 
 const Shapes = ({ list }) => list.map((p, i) => html`<img key=${i} className="shape" src=${p.src} alt="" draggable=${false} style=${{ left: `${p.x / 3.6}%`, top: `${p.y / 6.4}%`, width: `${p.w / 3.6}%`, "--turn": `${p.turn}deg`, "--i": i }} />`);
 
+export const Snow = () => html`
+    <div className="snow" aria-hidden="true">${Array.from({ length: 45 }, (_, i) => html`<i key=${i} style=${{ left: `${(i * 37.7) % 100}%`, "--size": `${3 + (i * 7) % 6}px`, "--time": `${8 + (i * 5) % 9}s`, "--delay": `${-(i * 3.7) % 17}s`, "--drift": `${(i * 29) % 80 - 40}px` }}></i>`)}</div>`;
+
+function Winter() {
+  const [hops, setHops] = useState(0);
+  return html`
+    <div className="winter">
+      <img src=${shape("tree").src} alt="" />
+      <button className="hop" onClick=${() => setHops(hops + 1)} aria-label="Pony"><img key=${hops} className=${hops ? "hopping" : ""} src=${shape(hops > 6 ? "ponyD" : "ponyB").src} alt="" /></button>
+    </div>`;
+}
+
 export function WrappedLink({ number }) {
   return html`
-    <a href=${`#/wrapped${number ? `/${number}` : ""}`} className="wrap-link mb-6" style=${{ background: skyCss(themes[2026].skies[0]) }}>
+    <div className="wrap-home mb-6"><${Winter} /><a href=${`#/wrapped${number ? `/${number}` : ""}`} className="wrap-link" style=${{ background: skyCss(themes[2026].skies[0]) }}>
       ${[["hex", "-3rem", "8.2rem", "7.5rem"], ["cloudP", "7rem", "-1rem", "7rem"], ["ponyB", ".9rem", ".5rem", "10.5rem"]].map(([n, top, right, width]) => html`<img key=${n} src=${shape(n).src} alt="" style=${{ top, right, width }} />`)}
       <span className="f-title block text-3xl leading-none">${year}<br />wrapped</span>
       <span className="mt-2 block text-lg">Your season<br />as a story</span>
-    </a>`;
+    </a></div>`;
 }
 
 function Share({ card, data, onClose }) {
@@ -78,7 +90,6 @@ export default function Wrapped({ number, suggested, onBack }) {
   const [value, setValue] = useState(number ?? suggested ?? "");
   const [season, setSeason] = useState(null);
   const [data, setData] = useState(null);
-  const [hops, setHops] = useState(0);
   const fail = (e) => setError(e.message.includes("404") ? `Team ${number} was not found on FTCScout.` : `Could not load the data: ${e.message}.`);
 
   useEffect(() => {
@@ -112,7 +123,7 @@ export default function Wrapped({ number, suggested, onBack }) {
         ${team.packs.map((p) => html`<button key=${p.season} className="season" style=${{ background: skyCss(themes[p.season].skies[0]) }} onClick=${() => choose(p)}>
           ${covers[p.season].map(([n, right, top, width]) => html`<img key=${n} src=${shape(n).src} alt="" style=${{ right: `${right}rem`, top: `${top}rem`, width: `${width}rem` }} />`)}
           <span><b>${p.name}</b>${p.matches} matches</span></button>`)}
-        <button className="hop" onClick=${() => setHops(hops + 1)} aria-label="Pony"><img key=${hops} className=${hops ? "hopping" : ""} src=${shape(hops > 6 ? "ponyD" : "ponyB").src} alt="" /></button>
+        <${Winter} /><${Snow} />
       </section>`;
 
   return html`
